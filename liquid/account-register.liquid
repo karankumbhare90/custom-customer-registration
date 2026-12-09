@@ -1,0 +1,1288 @@
+
+<style>
+  #shopify-section-{{ section.id }} .section-content {
+    margin-top: {{ section.settings.spacing_top_mobile }}px;
+    margin-bottom: {{ section.settings.spacing_bottom_mobile }}px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-layout {
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  #shopify-section-{{ section.id }} .registration-form-wrapper {
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .registration-heading {
+    margin-bottom: 24px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-heading h2 {
+    margin: 0 0 10px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-description {
+    color: #666;
+  }
+
+  #shopify-section-{{ section.id }} .registration-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-field {
+    min-width: 0;
+    margin: 0;
+  }
+
+  #shopify-section-{{ section.id }} .registration-field.full-width,
+  #shopify-section-{{ section.id }} .registration-section-heading,
+  #shopify-section-{{ section.id }} .registration-checkbox-row {
+    grid-column: 1 / -1;
+  }
+
+  #shopify-section-{{ section.id }} .registration-section-heading {
+    background: #007f70;
+    color: #fff;
+    border-radius: 7px;
+    padding: 15px 18px;
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+
+  #shopify-section-{{ section.id }} .registration-field .field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  #shopify-section-{{ section.id }} .registration-field .field-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .registration-field textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  #shopify-section-{{ section.id }} .registration-required {
+    color: #c62828;
+  }
+
+  #shopify-section-{{ section.id }} .registration-checkbox-row label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 400;
+  }
+
+  #shopify-section-{{ section.id }} .registration-checkbox-row input {
+    margin-top: 4px;
+    flex: 0 0 auto;
+  }
+
+  #shopify-section-{{ section.id }} .registration-radio-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-radio-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-radio-options input {
+    margin: 0;
+  }
+
+  #shopify-section-{{ section.id }} .registration-submit {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-submit .button {
+    min-width: 190px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-login-note {
+    color: #666;
+    font-size: 14px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-login-note a {
+    color: #007f70;
+    font-weight: 600;
+  }
+
+  #shopify-section-{{ section.id }} .registration-sidebar {
+    background: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    padding: 24px;
+    position: sticky;
+    top: 170px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-sidebar h3 {
+    margin: 0 0 20px;
+    font-size: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-step:last-child {
+    margin-bottom: 0;
+  }
+
+  #shopify-section-{{ section.id }} .registration-step-number {
+    flex: 0 0 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #007f70;
+    color: #fff;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-step-content strong {
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  #shopify-section-{{ section.id }} .registration-step-content p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  #shopify-section-{{ section.id }} .delivery-address-field[hidden] {
+    display: none !important;
+  }
+
+    #shopify-section-{{ section.id }} .field.registration-field.full-width:has(.field-input[type="checkbox"]) {
+        justify-content: start;
+        flex-direction: row-reverse;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-weight: 400;
+    }
+
+    #shopify-section-{{ section.id }} .field.registration-field.full-width:has(.field-input[type="checkbox"]) label {
+        flex: 1;
+        width: 100%;
+        margin-bottom: 0;
+        font-weight : 400;
+    }
+
+    #shopify-section-{{ section.id }} .field.registration-field.full-width .field-input[type="checkbox"]{
+        width : auto !important;
+    }
+
+    #shopify-section-{{ section.id }} [data-registration-status] {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: #fdecec;
+      color: #c62828;
+      border: 1px solid #f5c2c2;
+    }
+
+    #shopify-section-{{ section.id }} [data-registration-status].success {
+      background: #f2f8f6;
+      color: #007f70;
+      border-color: #cce8df;
+    }
+
+    #shopify-section-{{ section.id }} [data-registration-status][hidden] {
+      display: none;
+    }
+
+  @media (min-width: 990px) {
+    #shopify-section-{{ section.id }} .section-content {
+      margin-top: {{ section.settings.spacing_top }}px;
+      margin-bottom: {{ section.settings.spacing_bottom }}px;
+    }
+  }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .registration-layout {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    #shopify-section-{{ section.id }} .registration-fields {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    #shopify-section-{{ section.id }} .registration-field {
+      grid-column: 1 / -1;
+    }
+
+    #shopify-section-{{ section.id }} .registration-sidebar {
+      position: static;
+    }
+
+    #shopify-section-{{ section.id }} .registration-submit {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    #shopify-section-{{ section.id }} .registration-submit .button {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="container section-content">
+  <div class="registration-layout">
+
+    <div class="registration-form-wrapper">
+
+      <div class="registration-heading">
+        {% if section.settings.title != blank %}
+          <h2>{{ section.settings.title | escape }}</h2>
+        {% endif %}
+
+        {% if section.settings.description != blank %}
+          <div class="registration-description">
+            {{ section.settings.description }}
+          </div>
+        {% endif %}
+      </div>
+
+      <form id="RegistrationForm" class="isolate">
+        <div
+    data-registration-status
+    role="status"
+    aria-live="polite"  
+    hidden
+  ></div>
+        <input
+          type="hidden"
+          name="contact[subject]"
+          value="{{ section.settings.email_subject | escape }}"
+        >
+
+
+        <div class="registration-fields">
+
+          {% for block in section.blocks %}
+
+            {% case block.type %}
+
+              {% when 'section_heading' %}
+
+                <h3
+                  class="registration-section-heading"
+                  {{ block.shopify_attributes }}
+                >
+                  {% if block.settings.number != blank %}
+                    {{ block.settings.number | escape }}
+                  {% endif %}
+                  {{ block.settings.heading | escape }}
+                </h3>
+
+              {% when 'form_field' %}
+
+                {% liquid
+                  assign field_type = block.settings.field_type
+                  assign field_label = block.settings.label | strip
+                  assign field_placeholder = block.settings.placeholder
+                  assign field_required = block.settings.required
+                  assign field_width = block.settings.width
+                  assign field_group = block.settings.field_group
+
+                  assign field_id = 'Registration-' | append: section.id | append: '-' | append: block.id
+                  assign field_name = 'contact[' | append: field_label | append: ']'
+                  assign field_value = ''
+
+                  if field_type == 'email'
+                    assign field_name = 'contact[email]'
+                    assign field_value = form.email
+                  elsif field_type == 'name'
+                    assign field_name = 'contact[name]'
+                    assign field_value = form.name
+                  elsif field_type == 'phone'
+                    assign field_name = 'contact[phone]'
+                    assign field_value = form.phone
+                  elsif field_label != blank
+                    assign field_value = form[field_label]
+                  endif
+                %}
+
+                {% if field_type == 'same_address' %}
+
+                  <div
+                    class="registration-checkbox-row"
+                    {{ block.shopify_attributes }}
+                  >
+                    <label for="{{ field_id }}">
+                      <input
+                        type="checkbox"
+                        id="{{ field_id }}"
+                        name="contact[Delivery address same as billing address]"
+                        value="Yes"
+                        data-same-address-toggle
+                      >
+                      <span>{{ field_label | escape }}</span>
+                    </label>
+                  </div>
+
+                {% else %}
+
+                  <div
+                    class="field registration-field {% if field_width == 'full' %}full-width{% endif %} {% if field_group == 'delivery' %}delivery-address-field{% endif %}"
+                    {% if field_group == 'delivery' %}data-delivery-field hidden{% endif %}
+                    {{ block.shopify_attributes }}
+                  >
+
+                    <label class="field-label" for="{{ field_id }}">
+                      {{ field_label | escape }}
+                      {% if field_required %}
+                        <span class="registration-required" aria-hidden="true">*</span>
+                      {% endif %}
+                    </label>
+
+                    {% case field_type %}
+
+                      {% when 'textarea' %}
+
+                        <textarea
+                          id="{{ field_id }}"
+                          name="{{ field_name | escape }}"
+                          class="text-area field-input"
+                          rows="5"
+                          placeholder="{{ field_placeholder | escape }}"
+                          {% if field_required %}required{% endif %}
+                        >{{ field_value | escape }}</textarea>
+
+                      {% when 'dropdown' %}
+
+                        <select
+                          id="{{ field_id }}"
+                          name="{{ field_name | escape }}"
+                          class="field-input"
+                          {% if field_required %}required{% endif %}
+                        >
+                          <option value="" disabled selected>
+                            {{ field_placeholder | default: 'Select an option' | escape }}
+                          </option>
+
+                          {% assign options = block.settings.options | newline_to_br | split: '<br />' %}
+
+                          {% for option in options %}
+                            {% assign option_value = option | strip %}
+                            {% if option_value != blank %}
+                              <option value="{{ option_value | escape }}">
+                                {{ option_value | escape }}
+                              </option>
+                            {% endif %}
+                          {% endfor %}
+                        </select>
+
+                      {% when 'radio' %}
+
+                        {% assign options = block.settings.options | newline_to_br | split: '<br />' %}
+
+                        <div class="registration-radio-options">
+                          {% for option in options %}
+                            {% assign option_value = option | strip %}
+                            {% if option_value != blank %}
+                              <label for="{{ field_id }}-{{ forloop.index }}">
+                                <input
+                                  type="radio"
+                                  id="{{ field_id }}-{{ forloop.index }}"
+                                  name="{{ field_name | escape }}"
+                                  value="{{ option_value | escape }}"
+                                  {% if field_required and forloop.first %}required{% endif %}
+                                >
+                                <span>{{ option_value | escape }}</span>
+                              </label>
+                            {% endif %}
+                          {% endfor %}
+                        </div>
+
+                      {% else %}
+
+                        <input
+                          id="{{ field_id }}"
+                          type="{% if field_type == 'name' %}text{% elsif field_type == 'phone' %}tel{% else %}{{ field_type }}{% endif %}"
+                          name="{{ field_name | escape }}"
+                          value="{{ field_value | escape }}"
+                          class="field-input"
+                          placeholder="{{ field_placeholder | escape }}"
+                          {% if field_type == 'name' %}autocomplete="name"{% endif %}
+                          {% if field_type == 'email' %}
+                            autocomplete="email"
+                            spellcheck="false"
+                            autocapitalize="off"
+                          {% endif %}
+                          {% if field_type == 'phone' %}autocomplete="tel"{% endif %}
+                          {% if field_required %}required{% endif %}
+                        >
+
+                    {% endcase %}
+
+                  </div>
+
+                {% endif %}
+
+            {% endcase %}
+
+          {% endfor %}
+
+        </div>
+
+        <div class="registration-submit">
+          <button type="submit" class="button">
+            {{ section.settings.button_text | escape }}
+          </button>
+
+          {% if section.settings.show_login_link and section.settings.login_url != blank %}
+            <div class="registration-login-note">
+              {{ section.settings.login_text | escape }}
+              <a href="{{ section.settings.login_url }}">
+                {{ section.settings.login_link_text | escape }}
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
+      </form>
+
+    </div>
+
+    {% if section.settings.show_sidebar %}
+      <aside class="registration-sidebar">
+
+        {% if section.settings.sidebar_title != blank %}
+          <h3>{{ section.settings.sidebar_title | escape }}</h3>
+        {% endif %}
+
+        {% for block in section.blocks %}
+          {% if block.type == 'sidebar_step' %}
+            <div class="registration-step" {{ block.shopify_attributes }}>
+              <div class="registration-step-number">
+                {{ block.settings.number | escape }}
+              </div>
+
+              <div class="registration-step-content">
+                <strong>{{ block.settings.heading | escape }}</strong>
+                <p>{{ block.settings.description | escape }}</p>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+
+      </aside>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  
+(function () {
+  var sectionId = 'shopify-section-{{ section.id }}';
+
+  function initRegistrationForm() {
+    var section = document.getElementById(sectionId);
+    if (!section) return;
+
+    var form = section.querySelector('#RegistrationForm');
+    var sameAddressCheckbox = section.querySelector(
+      '[data-same-address-toggle]'
+    );
+    var deliveryFields = section.querySelectorAll('[data-delivery-field]');
+    var statusBox = section.querySelector('[data-registration-status]');
+
+    if (!form || form.dataset.apiInitialized === 'true') return;
+
+    form.dataset.apiInitialized = 'true';
+
+    function getField(label) {
+      return form.elements.namedItem(`contact[${label}]`);
+    }
+
+    function getValue(label) {
+      const field = getField(label);
+      return field ? String(field.value || '').trim() : '';
+    }
+
+    function getChecked(label) {
+      const field = getField(label);
+      return field ? field.checked : false;
+    }
+
+    
+const emailField = getField('email');
+
+let emailExists = false;
+let lastCheckedEmail = '';
+
+async function checkExistingEmail() {
+  const email = emailField.value.trim().toLowerCase();
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, exists: false };
+  }
+
+  try {
+    const response = await fetch(
+      '/apps/customer-registration/check-customer',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Unable to verify email.');
+    }
+
+    emailExists = result.exists;
+    lastCheckedEmail = email;
+
+    return result;
+
+  } catch (error) {
+    emailExists = false;
+    lastCheckedEmail = '';
+
+    throw error;
+  }
+}
+
+if (emailField) {
+  emailField.addEventListener('input', () => {
+    emailExists = false;
+    lastCheckedEmail = '';
+  });
+
+  emailField.addEventListener('blur', async () => {
+    try {
+      const result = await checkExistingEmail();
+
+      if (result.exists) {
+        statusBox.classList.remove('success');
+        statusBox.hidden = false;
+        statusBox.textContent =
+          'This email is already registered. Please use another email.';
+      } else {
+        statusBox.hidden = true;
+      }
+    } catch (error) {
+      console.error('Email check error:', error);
+    }
+  });
+}
+
+
+    function toggleDeliveryFields() {
+      if (!sameAddressCheckbox) return;
+
+      deliveryFields.forEach(function (field) {
+        var controls = field.querySelectorAll('input, select, textarea');
+
+        field.hidden = sameAddressCheckbox.checked;
+
+        controls.forEach(function (control) {
+          if (sameAddressCheckbox.checked) {
+            control.dataset.wasRequired = control.required ? 'true' : 'false';
+            control.required = false;
+            control.disabled = true;
+          } else {
+            control.disabled = false;
+            control.required = control.dataset.wasRequired === 'true';
+          }
+        });
+      });
+    }
+
+    if (sameAddressCheckbox) {
+      sameAddressCheckbox.addEventListener('change', toggleDeliveryFields);
+      toggleDeliveryFields();
+    }
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+    
+      try {
+      const email = emailField.value.trim().toLowerCase();
+
+      if (emailExists && lastCheckedEmail === email) {
+        statusBox.classList.remove('success');
+        statusBox.hidden = false;
+        statusBox.textContent =
+          'This email is already registered. Please use another email.';
+        emailField.focus();
+        return;
+      }
+
+      const emailResult = await checkExistingEmail();
+
+      if (emailResult.exists) {
+        statusBox.classList.remove('success');
+        statusBox.hidden = false;
+        statusBox.textContent =
+          'This email is already registered. Please use another email.';
+        emailField.focus();
+        return;
+      }
+
+    } catch (error) {
+      statusBox.classList.remove('success');
+      statusBox.hidden = false;
+      statusBox.textContent =
+        'We could not verify your email. Please try again.';
+      return;
+    }
+      
+const fullName = getValue('name');
+const nameParts = fullName.split(/\s+/).filter(Boolean);
+
+const payload = {
+  firstName: nameParts.shift() || '',
+  lastName: nameParts.join(' '),
+  email: getValue('email'),
+
+  legalBusinessName: getValue('Legal business / company name'),
+  tradingName: getValue('Trading name (if different)'),
+  abn: getValue('ABN (if applicable)'),
+
+  primaryContactName: fullName,
+  position: getValue('Position / role'),
+  contactPhone: getValue('phone'),
+
+  billingStreet: getValue('Billing street address'),
+  billingSuburb: getValue('Billing suburb'),
+  billingState: getValue('Billing state'),
+  billingPostcode: getValue('Billing postcode'),
+
+  deliveryStreet: getValue('Delivery street address'),
+  deliverySuburb: getValue('Delivery suburb'),
+  deliveryState: getValue('Delivery state'),
+  deliveryPostcode: getValue('Delivery postcode'),
+
+  deliverySameAsBilling: getChecked(
+    'Delivery address same as billing address'
+  ),
+
+  registrationAuthorised: getChecked(
+    'I am authorised to request website access for the business named above.'
+  ) ? 'Yes, I am authorised to register this business.' : 'No',
+
+  registrationDetailsConfirmed: getChecked(
+    'I confirm these details are correct and may be used to process our registration request.'
+  ) ? 'Yes' : 'No',
+
+  completedBy: getValue('Completed by'),
+  registrationDate: getValue('Date')
+};
+
+
+
+      var submitButton = form.querySelector('button[type="submit"]');
+      var originalButtonText = submitButton
+        ? submitButton.textContent
+        : '';
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting...';
+      }
+
+      statusBox.classList.remove('success');
+      statusBox.hidden = false;
+      statusBox.textContent = 'Submitting your registration...';
+      console.log(payload);
+      try {
+        var response = await fetch(
+          '/apps/customer-registration/register',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        var result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || 'Registration could not be completed.'
+          );
+        }
+
+        statusBox.classList.add('success');
+        statusBox.textContent =
+          'Thank you! Your registration has been submitted successfully.';
+
+        form.reset();
+        toggleDeliveryFields();
+
+      } catch (error) {
+        console.error('Registration submission error:', error);
+
+        statusBox.classList.remove('success');
+        statusBox.textContent =
+          error.message || 'Something went wrong. Please try again.';
+
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRegistrationForm);
+  } else {
+    initRegistrationForm();
+  }
+
+  document.addEventListener('shopify:section:load', function (event) {
+    if (event.target && event.target.id === sectionId) {
+      initRegistrationForm();
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Custom Registration Form",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Form heading",
+      "default": "Create an account"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Form description",
+      "default": "<p>Tell us about your business to submit your registration request.</p>"
+    },
+    {
+      "type": "text",
+      "id": "email_subject",
+      "label": "Email subject",
+      "default": "Account Registration Request"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Submit button text",
+      "default": "Submit registration"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you! Your registration request has been submitted successfully."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sidebar",
+      "label": "Show What happens next sidebar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "sidebar_title",
+      "label": "Sidebar heading",
+      "default": "What happens next"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_login_link",
+      "label": "Show existing customer login link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "login_text",
+      "label": "Login text",
+      "default": "Already registered?"
+    },
+    {
+      "type": "text",
+      "id": "login_link_text",
+      "label": "Login link label",
+      "default": "Log in"
+    },
+    {
+      "type": "url",
+      "id": "login_url",
+      "label": "Login link URL"
+    },
+    {
+      "type": "range",
+      "id": "form_width",
+      "label": "Form maximum width",
+      "min": 400,
+      "max": 1200,
+      "step": 50,
+      "default": 800,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_mode",
+      "label": "Spacing mode",
+      "default": "desktop",
+      "options": [
+        {
+          "value": "desktop",
+          "label": "Desktop"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "default": 30,
+      "label": "Desktop top spacing",
+      "visible_if": "{{ section.settings.spacing_mode == 'desktop' }}"
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "default": 30,
+      "label": "Desktop bottom spacing",
+      "visible_if": "{{ section.settings.spacing_mode == 'desktop' }}"
+    },
+    {
+      "type": "range",
+      "id": "spacing_top_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "default": 24,
+      "label": "Mobile top spacing",
+      "visible_if": "{{ section.settings.spacing_mode == 'mobile' }}"
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "default": 24,
+      "label": "Mobile bottom spacing",
+      "visible_if": "{{ section.settings.spacing_mode == 'mobile' }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "section_heading",
+      "name": "Form section heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Section number",
+          "default": "01"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Section heading",
+          "default": "Business details"
+        }
+      ]
+    },
+    {
+      "type": "form_field",
+      "name": "Form field",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Field label",
+          "default": "Your question"
+        },
+        {
+          "type": "select",
+          "id": "field_type",
+          "label": "Field type",
+          "default": "text",
+          "options": [
+            { "value": "name", "label": "Name" },
+            { "value": "email", "label": "Email" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "text", "label": "Text" },
+            { "value": "number", "label": "Number" },
+            { "value": "date", "label": "Date" },
+            { "value": "textarea", "label": "Textarea" },
+            { "value": "dropdown", "label": "Dropdown" },
+            { "value": "checkbox", "label": "Checkbox" },
+            { "value": "radio", "label": "Radio buttons" },
+            { "value": "same_address", "label": "Same as billing address checkbox" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Placeholder",
+          "default": "Enter your answer"
+        },
+        {
+          "type": "textarea",
+          "id": "options",
+          "label": "Dropdown / radio options",
+          "info": "Enter one option per line."
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Required field",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "width",
+          "label": "Field width",
+          "default": "full",
+          "options": [
+            { "value": "full", "label": "Full width" },
+            { "value": "half", "label": "Half width" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "field_group",
+          "label": "Field group",
+          "default": "general",
+          "options": [
+            { "value": "general", "label": "General" },
+            { "value": "billing", "label": "Billing address" },
+            { "value": "delivery", "label": "Delivery address" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sidebar_step",
+      "name": "Sidebar step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Step number",
+          "default": "01"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Step heading",
+          "default": "Register"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Step description",
+          "default": "Submit your business and contact details."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets": [
+    {
+      "name": "Custom Registration Form",
+      "blocks": [
+        {
+          "type": "section_heading",
+          "settings": {
+            "number": "01",
+            "heading": "Business details"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Legal business / company name",
+            "field_type": "text",
+            "required": true,
+            "width": "full"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Trading name (if different)",
+            "field_type": "text",
+            "width": "half"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "ABN (if applicable)",
+            "field_type": "text",
+            "width": "half"
+          }
+        },
+        {
+          "type": "section_heading",
+          "settings": {
+            "number": "02",
+            "heading": "Website access & contact"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Primary contact name",
+            "field_type": "name",
+            "required": true,
+            "width": "half"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Position / role",
+            "field_type": "text",
+            "width": "half"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Email for website access and account setup",
+            "field_type": "email",
+            "required": true,
+            "width": "half"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Contact phone",
+            "field_type": "phone",
+            "width": "half"
+          }
+        },
+        {
+          "type": "section_heading",
+          "settings": {
+            "number": "03",
+            "heading": "Billing address"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Billing street address",
+            "field_type": "text",
+            "required": true,
+            "width": "full",
+            "field_group": "billing"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Billing suburb",
+            "field_type": "text",
+            "width": "half",
+            "field_group": "billing"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Billing state",
+            "field_type": "dropdown",
+            "options": "ACT\nNSW\nNT\nQLD\nSA\nTAS\nVIC\nWA",
+            "width": "half",
+            "field_group": "billing"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Billing postcode",
+            "field_type": "text",
+            "width": "half",
+            "field_group": "billing"
+          }
+        },
+        {
+          "type": "section_heading",
+          "settings": {
+            "number": "04",
+            "heading": "Delivery address"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Delivery address is the same as the billing address.",
+            "field_type": "same_address",
+            "width": "full"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Delivery street address",
+            "field_type": "text",
+            "required": true,
+            "width": "full",
+            "field_group": "delivery"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Delivery suburb",
+            "field_type": "text",
+            "width": "half",
+            "field_group": "delivery"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Delivery state",
+            "field_type": "dropdown",
+            "options": "ACT\nNSW\nNT\nQLD\nSA\nTAS\nVIC\nWA",
+            "width": "half",
+            "field_group": "delivery"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Delivery postcode",
+            "field_type": "text",
+            "width": "half",
+            "field_group": "delivery"
+          }
+        },
+        {
+          "type": "section_heading",
+          "settings": {
+            "number": "05",
+            "heading": "Confirmation"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "I am authorised to request website access for the business named above.",
+            "field_type": "checkbox",
+            "required": true,
+            "width": "full"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "I confirm these details are correct and may be used to process our registration request.",
+            "field_type": "checkbox",
+            "required": true,
+            "width": "full"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Completed by",
+            "field_type": "text",
+            "width": "half"
+          }
+        },
+        {
+          "type": "form_field",
+          "settings": {
+            "label": "Date",
+            "field_type": "date",
+            "width": "half"
+          }
+        },
+        {
+          "type": "sidebar_step",
+          "settings": {
+            "number": "01",
+            "heading": "Register",
+            "description": "Submit your business and contact details."
+          }
+        },
+        {
+          "type": "sidebar_step",
+          "settings": {
+            "number": "02",
+            "heading": "Review",
+            "description": "Our team will review your registration request."
+          }
+        },
+        {
+          "type": "sidebar_step",
+          "settings": {
+            "number": "03",
+            "heading": "Get started",
+            "description": "Our team will contact you about the next steps."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

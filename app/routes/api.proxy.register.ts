@@ -344,10 +344,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       zip: String(
         (deliverySameAsBilling ? body.billingPostcode : body.deliveryPostcode) || ""
       ).trim(),
-      countryCode:
+      countryCode: String(
         (deliverySameAsBilling
           ? body.billingCountryCode
-          : body.deliveryCountryCode) || undefined,
+          : body.deliveryCountryCode) || "AU"
+      ).trim(),
     };
 
     // Save delivery address as default
@@ -366,7 +367,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         city: String(body.billingSuburb || "").trim(),
         provinceCode: String(body.billingState || "").trim(),
         zip: String(body.billingPostcode || "").trim(),
-        countryCode: body.billingCountryCode,
+        countryCode: String(body.billingCountryCode || "AU").trim(),
     };
 
     savedBillingAddress = await createCustomerAddress(
