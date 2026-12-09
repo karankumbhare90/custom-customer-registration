@@ -213,6 +213,33 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       },
     });
 
+    const CUSTOMER_ADDRESS_CREATE_MUTATION = `#graphql
+        mutation customerAddressCreate(
+            $customerId: ID!
+            $address: MailingAddressInput!
+            $setAsDefault: Boolean
+        ) {
+            customerAddressCreate(
+            customerId: $customerId
+            address: $address
+            setAsDefault: $setAsDefault
+            ) {
+            address {
+                id
+                address1
+                city
+                province
+                zip
+                country
+            }
+            userErrors {
+                field
+                message
+            }
+            }
+        }
+        `;
+
     const result = await response.json();
 
     // GraphQL-level errors
@@ -250,15 +277,96 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       throw new Error("Shopify customer creation returned no customer.");
     }
 
+    // Helper to create a Shopify customer address
+    const createCustomerAddress = async (
+    address: Record<string, string>,
+    setAsDefault: boolean
+    ) => {
+    const response = await admin.graphql(
+        CUSTOMER_ADDRESS_CREATE_MUTATION,
+        {
+        variables: {
+            customerId: customer.id,
+            address,
+            setAsDefault,
+        },
+        }
+    );
+
+    const result = await response.json();
+
+    if (result.errors?.length) {
+        throw new Error("Shopify address creation failed.");
+    }
+
+    const addressResult = result.data?.customerAddressCreate;
+
+    if (addressResult?.userErrors?.length) {
+        throw new Error(
+        addressResult.userErrors
+            .map((error: { message: string }) => error.message)
+            .join(", ")
+        );
+    }
+
+    return addressResult?.address;
+    };
+
+    // Common customer address details
+    const commonAddressDetails = {
+    firstName,
+    lastName,
+    phone: String(body.contactPhone || "").trim() || undefined,
+    };
+
+    // Create delivery address and make it default
+    const deliveryAddress = {
+    ...commonAddressDetails,
+    address1: String(body.deliveryStreet || body.billingStreet || "").trim(),
+    city: String(body.deliverySuburb || body.billingSuburb || "").trim(),
+    provinceCode: String(body.deliveryState || body.billingState || "").trim(),
+    zip: String(body.deliveryPostcode || body.billingPostcode || "").trim(),
+    countryCode: body.deliveryCountryCode || body.billingCountryCode,
+    };
+
+    // Save delivery address as default
+    const savedDeliveryAddress = await createCustomerAddress(
+        deliveryAddress,
+        true
+    );
+
+    // Create separate billing address only when checkbox is unchecked
+    let savedBillingAddress = null;
+
+    if (!deliverySameAsBilling) {
+    const billingAddress = {
+        ...commonAddressDetails,
+        address1: String(body.billingStreet || "").trim(),
+        city: String(body.billingSuburb || "").trim(),
+        provinceCode: String(body.billingState || "").trim(),
+        zip: String(body.billingPostcode || "").trim(),
+        countryCode: body.billingCountryCode,
+    };
+
+    savedBillingAddress = await createCustomerAddress(
+        billingAddress,
+        false
+    );
+    }
+
     return Response.json({
-      success: true,
-      message: "Customer registered successfully!",
-      customer: {
-        id: customer.id,
-        firstName: customer.firstName,
-        lastName: customer.lastName,
-        email: customer.email,
-      },
+        success: true,
+        message: "Customer registered successfully!",
+        customer: {
+            id: customer.id,
+            firstName: customer.firstName,
+            lastName: customer.lastName,
+            email: customer.email,
+        },
+        addresses: {
+            delivery: savedDeliveryAddress,
+            billing: savedBillingAddress,
+        },
     });
   } catch (error) {
     console.error("Customer registration error:", error);

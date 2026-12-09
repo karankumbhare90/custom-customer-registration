@@ -52,7 +52,6 @@ api_version = "2026-10"
 redirect_urls = [ "https://custom-customer-registration.onrender.com/auth/callback" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
 
 [app_proxy]
