@@ -279,8 +279,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     // Helper to create a Shopify customer address
     const createCustomerAddress = async (
-    address: Record<string, string>,
-    setAsDefault: boolean
+      address: Record<string, string | undefined>,
+      setAsDefault: boolean
     ) => {
     const response = await admin.graphql(
         CUSTOMER_ADDRESS_CREATE_MUTATION,
@@ -331,12 +331,23 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     // Create delivery address and make it default
     const deliveryAddress = {
-    ...commonAddressDetails,
-    address1: String(body.deliveryStreet || body.billingStreet || "").trim(),
-    city: String(body.deliverySuburb || body.billingSuburb || "").trim(),
-    provinceCode: String(body.deliveryState || body.billingState || "").trim(),
-    zip: String(body.deliveryPostcode || body.billingPostcode || "").trim(),
-    countryCode: body.deliveryCountryCode || body.billingCountryCode,
+      ...commonAddressDetails,
+      address1: String(
+        (deliverySameAsBilling ? body.billingStreet : body.deliveryStreet) || ""
+      ).trim(),
+      city: String(
+        (deliverySameAsBilling ? body.billingSuburb : body.deliverySuburb) || ""
+      ).trim(),
+      provinceCode: String(
+        (deliverySameAsBilling ? body.billingState : body.deliveryState) || ""
+      ).trim(),
+      zip: String(
+        (deliverySameAsBilling ? body.billingPostcode : body.deliveryPostcode) || ""
+      ).trim(),
+      countryCode:
+        (deliverySameAsBilling
+          ? body.billingCountryCode
+          : body.deliveryCountryCode) || undefined,
     };
 
     // Save delivery address as default
