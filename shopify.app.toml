@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "45c370467e127c29c3a2b5538a87f350"
-application_url = "https://example.com"
+application_url = "https://custom-customer-registration.onrender.com"
 embedded = true
 name = "custom-customer-registration"
 
@@ -49,7 +49,7 @@ api_version = "2026-10"
   compliance_topics = ["shop/redact"]
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://custom-customer-registration.onrender.com/auth/callback" ]
 
 [build]
 include_config_on_deploy = true
