@@ -1,0 +1,274 @@
+
+import type { ActionFunctionArgs } from "react-router";
+import { authenticate } from "../shopify.server";
+
+const CUSTOMER_CREATE_MUTATION = `#graphql
+  mutation customerCreate($input: CustomerInput!) {
+    customerCreate(input: $input) {
+      customer {
+        id
+        firstName
+        lastName
+        email
+        tags
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+type MetafieldInput = {
+  namespace: string;
+  key: string;
+  type: string;
+  value: string;
+};
+
+export const action = async ({ request }: ActionFunctionArgs) => {
+  try {
+    if (request.method !== "POST") {
+      return Response.json(
+        { success: false, message: "Method not allowed." },
+        { status: 405 }
+      );
+    }
+
+    // Verify Shopify App Proxy request
+    const { admin } = await authenticate.public.appProxy(request);
+
+    if (!admin) {
+      return Response.json(
+        { success: false, message: "Shopify authentication failed." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+
+    // Customer details
+    const firstName = String(body.firstName || "").trim();
+    const lastName = String(body.lastName || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+
+    if (!firstName || !lastName || !email) {
+      return Response.json(
+        {
+          success: false,
+          message: "First name, last name and email are required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      return Response.json(
+        { success: false, message: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    // Build customer metafields
+    const metafields: MetafieldInput[] = [];
+
+    const addMetafield = (
+      namespace: string,
+      key: string,
+      type: string,
+      rawValue: unknown
+    ) => {
+      if (rawValue === undefined || rawValue === null) return;
+
+      const value = String(rawValue).trim();
+
+      if (value === "") return;
+
+      metafields.push({
+        namespace,
+        key,
+        type,
+        value,
+      });
+    };
+
+    // Delivery address checkbox
+    const deliverySameAsBilling =
+      body.deliverySameAsBilling === true ||
+      body.deliverySameAsBilling === "true" ||
+      body.deliverySameAsBilling === "Yes";
+
+    // Business details
+    const businessFields = [
+      ["legal_name", body.legalBusinessName],
+      ["trading_name", body.tradingName],
+      ["abn", body.abn],
+      ["primary_contact_name", body.primaryContactName],
+      ["position", body.position],
+      ["contact_phone", body.contactPhone],
+      ["billing_street", body.billingStreet],
+      ["billing_suburb", body.billingSuburb],
+      ["billing_state", body.billingState],
+      ["billing_postcode", body.billingPostcode],
+
+      // Copy billing address when delivery is same as billing
+      [
+        "delivery_street",
+        deliverySameAsBilling ? body.billingStreet : body.deliveryStreet,
+      ],
+      [
+        "delivery_suburb",
+        deliverySameAsBilling ? body.billingSuburb : body.deliverySuburb,
+      ],
+      [
+        "delivery_state",
+        deliverySameAsBilling ? body.billingState : body.deliveryState,
+      ],
+      [
+        "delivery_postcode",
+        deliverySameAsBilling ? body.billingPostcode : body.deliveryPostcode,
+      ],
+
+      ["completed_by", body.completedBy],
+    ];
+
+    for (const [key, value] of businessFields) {
+      addMetafield(
+        "business",
+        key as string,
+        "single_line_text_field",
+        value
+      );
+    }
+
+    // Registration date
+    addMetafield(
+      "business",
+      "registration_date",
+      "date",
+      body.registrationDate
+    );
+
+    // Registration details confirmed: Boolean or Yes / No
+    if (body.registrationDetailsConfirmed !== undefined) {
+        // Registration details confirmed
+        const rawConfirmation = body.registrationDetailsConfirmed;
+
+        const registrationDetailsConfirmed =
+        rawConfirmation === true ||
+        rawConfirmation === "true" ||
+        rawConfirmation === "Yes"
+            ? "Yes"
+            : "No";
+
+        addMetafield(
+        "custom",
+        "registration_details_confirmed",
+        "single_line_text_field",
+        registrationDetailsConfirmed
+        );
+    }
+
+    // Registration authorised: Boolean or Yes / No
+    if (body.registrationAuthorised !== undefined) {
+        // Registration authorised
+        const registrationAuthorised =
+        body.registrationAuthorised === true ||
+        body.registrationAuthorised === "true" ||
+        body.registrationAuthorised === "Yes" ||
+        body.registrationAuthorised ===
+            "Yes, I am authorised to register this business."
+            ? "Yes, I am authorised to register this business."
+            : "No";
+
+        addMetafield(
+        "custom",
+        "registration_authorised",
+        "single_line_text_field",
+        registrationAuthorised
+        );
+    }
+
+    // Delivery same as billing: Yes / No
+    addMetafield(
+      "custom",
+      "delivery_same_as_billing",
+      "single_line_text_field",
+      deliverySameAsBilling ? "Yes" : "No"
+    );
+
+    // Create customer and metafields together
+    const response = await admin.graphql(CUSTOMER_CREATE_MUTATION, {
+      variables: {
+        input: {
+          firstName,
+          lastName,
+          email,
+          metafields,
+          tags: ["register successfully"],
+        },
+      },
+    });
+
+    const result = await response.json();
+
+    // GraphQL-level errors
+    if (result.errors?.length) {
+      console.error("Shopify GraphQL errors:", result.errors);
+
+      return Response.json(
+        {
+          success: false,
+          message: "Shopify could not process the registration request.",
+        },
+        { status: 500 }
+      );
+    }
+
+    const customerResult = result.data?.customerCreate;
+
+    // Customer creation validation errors
+    if (customerResult?.userErrors?.length) {
+      return Response.json(
+        {
+          success: false,
+          message: customerResult.userErrors
+            .map((error: { message: string }) => error.message)
+            .join(", "),
+          errors: customerResult.userErrors,
+        },
+        { status: 422 }
+      );
+    }
+
+    const customer = customerResult?.customer;
+
+    if (!customer) {
+      throw new Error("Shopify customer creation returned no customer.");
+    }
+
+    return Response.json({
+      success: true,
+      message: "Customer registered successfully!",
+      customer: {
+        id: customer.id,
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+        email: customer.email,
+      },
+    });
+  } catch (error) {
+    console.error("Customer registration error:", error);
+
+    return Response.json(
+      {
+        success: false,
+        message: "Something went wrong while creating your account.",
+      },
+      { status: 500 }
+    );
+  }
+};
