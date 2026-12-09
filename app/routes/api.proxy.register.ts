@@ -295,6 +295,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const result = await response.json();
 
+    console.log(
+        "Shopify address API response:",
+        JSON.stringify(result, null, 2)
+    );
+
     if (result.errors?.length) {
         throw new Error("Shopify address creation failed.");
     }
@@ -302,8 +307,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const addressResult = result.data?.customerAddressCreate;
 
     if (addressResult?.userErrors?.length) {
+        console.error(
+            "Shopify address validation errors:",
+            JSON.stringify(addressResult.userErrors, null, 2)
+        );
+
         throw new Error(
-        addressResult.userErrors
+            addressResult.userErrors
             .map((error: { message: string }) => error.message)
             .join(", ")
         );
