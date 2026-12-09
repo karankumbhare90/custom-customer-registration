@@ -352,28 +352,50 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     };
 
     // Save delivery address as default
-    const savedDeliveryAddress = await createCustomerAddress(
-        deliveryAddress,
-        true
-    );
-
-    // Create separate billing address only when checkbox is unchecked
+    let savedDeliveryAddress = null;
     let savedBillingAddress = null;
 
-    if (!deliverySameAsBilling) {
-    const billingAddress = {
-        ...commonAddressDetails,
-        address1: String(body.billingStreet || "").trim(),
-        city: String(body.billingSuburb || "").trim(),
-        provinceCode: String(body.billingState || "").trim(),
-        zip: String(body.billingPostcode || "").trim(),
-        countryCode: String(body.billingCountryCode || "AU").trim(),
-    };
+    try {
+      savedDeliveryAddress = await createCustomerAddress(
+        deliveryAddress,
+        true
+      );
 
-    savedBillingAddress = await createCustomerAddress(
-        billingAddress,
-        false
-    );
+      // Create separate billing address only when checkbox is unchecked
+      if (!deliverySameAsBilling) {
+        const billingAddress = {
+          ...commonAddressDetails,
+          address1: String(body.billingStreet || "").trim(),
+          city: String(body.billingSuburb || "").trim(),
+          provinceCode: String(body.billingState || "").trim(),
+          zip: String(body.billingPostcode || "").trim(),
+          countryCode: String(body.billingCountryCode || "AU").trim(),
+        };
+
+        savedBillingAddress = await createCustomerAddress(
+          billingAddress,
+          false
+        );
+      }
+    } catch (addressError) {
+      const message =
+        addressError instanceof Error
+          ? addressError.message
+          : "Customer created, but address could not be saved.";
+
+      return Response.json(
+        {
+          success: false,
+          message,
+          customer: {
+            id: customer.id,
+            firstName: customer.firstName,
+            lastName: customer.lastName,
+            email: customer.email,
+          },
+        },
+        { status: 422 }
+      );
     }
 
     return Response.json({
