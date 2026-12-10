@@ -20,6 +20,18 @@ const CUSTOMER_CREATE_MUTATION = `#graphql
   }
 `;
 
+const CUSTOMER_DELETE_MUTATION = `#graphql
+  mutation customerDelete($input: CustomerDeleteInput!) {
+    customerDelete(input: $input) {
+      deletedCustomerId
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
 type MetafieldInput = {
   namespace: string;
   key: string;
@@ -378,21 +390,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         );
       }
     } catch (addressError) {
+      // Roll back the created customer so failed address validation doesn't leave an orphan customer
+      try {
+        await admin.graphql(CUSTOMER_DELETE_MUTATION, {
+          variables: { input: { id: customer.id } },
+        });
+      } catch (rollbackError) {
+        console.error("Failed to roll back customer:", rollbackError);
+      }
+
       const message =
         addressError instanceof Error
           ? addressError.message
-          : "Customer created, but address could not be saved.";
+          : "Address could not be saved.";
 
       return Response.json(
         {
           success: false,
           message,
-          customer: {
-            id: customer.id,
-            firstName: customer.firstName,
-            lastName: customer.lastName,
-            email: customer.email,
-          },
         },
         { status: 422 }
       );
