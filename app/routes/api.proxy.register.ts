@@ -373,7 +373,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         true
       );
 
-      // Create separate billing address only when checkbox is unchecked
+      // Create separate billing address only when checkbox is unchecked and address differs
       if (!deliverySameAsBilling) {
         const billingAddress = {
           ...commonAddressDetails,
@@ -384,10 +384,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           countryCode: String(body.billingCountryCode || "AU").trim(),
         };
 
-        savedBillingAddress = await createCustomerAddress(
-          billingAddress,
-          false
-        );
+        const isDuplicateAddress =
+          billingAddress.address1.toLowerCase() ===
+            deliveryAddress.address1.toLowerCase() &&
+          billingAddress.city.toLowerCase() ===
+            deliveryAddress.city.toLowerCase() &&
+          billingAddress.provinceCode.toLowerCase() ===
+            deliveryAddress.provinceCode.toLowerCase() &&
+          billingAddress.zip.toLowerCase() ===
+            deliveryAddress.zip.toLowerCase() &&
+          billingAddress.countryCode.toLowerCase() ===
+            deliveryAddress.countryCode.toLowerCase();
+
+        if (!isDuplicateAddress) {
+          savedBillingAddress = await createCustomerAddress(
+            billingAddress,
+            false
+          );
+        }
       }
     } catch (addressError) {
       // Roll back the created customer so failed address validation doesn't leave an orphan customer
