@@ -2,6 +2,40 @@
 import type { ActionFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 
+const CUSTOMER_BY_EMAIL_QUERY = `#graphql
+  query customerByEmail($query: String!) {
+    customers(first: 1, query: $query) {
+      edges {
+        node {
+          id
+          firstName
+          lastName
+          email
+          tags
+        }
+      }
+    }
+  }
+`;
+
+const CUSTOMER_UPDATE_MUTATION = `#graphql
+  mutation customerUpdate($input: CustomerInput!) {
+    customerUpdate(input: $input) {
+      customer {
+        id
+        firstName
+        lastName
+        email
+        tags
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
 const CUSTOMER_CREATE_MUTATION = `#graphql
   mutation customerCreate($input: CustomerInput!) {
     customerCreate(input: $input) {
@@ -212,22 +246,66 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       deliverySameAsBilling ? "Yes" : "No"
     );
 
-    // Create customer and metafields together
-    const response = await admin.graphql(CUSTOMER_CREATE_MUTATION, {
-      variables: {
-        input: {
-          firstName,
-          lastName,
-          email,
-          metafields,
-          tags: ["register successfully"],
-          emailMarketingConsent: {
-            marketingState: "SUBSCRIBED",
-            marketingOptInLevel: "SINGLE_OPT_IN",
-          },
-        },
-      },
+    // Check if customer already exists (e.g. signed in first before completing registration)
+    const lookupResponse = await admin.graphql(CUSTOMER_BY_EMAIL_QUERY, {
+      variables: { query: `email:${email}` },
     });
+    const lookupResult = await lookupResponse.json();
+    const existingCustomer =
+      lookupResult.data?.customers?.edges?.[0]?.node ?? null;
+
+    if (
+      existingCustomer &&
+      Array.isArray(existingCustomer.tags) &&
+      existingCustomer.tags.includes("register successfully")
+    ) {
+      return Response.json(
+        {
+          success: false,
+          message: "An account with this email is already registered.",
+        },
+        { status: 422 }
+      );
+    }
+
+    // Create or update customer and metafields together
+    const mergedTags = existingCustomer
+      ? Array.from(
+          new Set([...(existingCustomer.tags || []), "register successfully"])
+        )
+      : ["register successfully"];
+
+    const response = existingCustomer
+      ? await admin.graphql(CUSTOMER_UPDATE_MUTATION, {
+          variables: {
+            input: {
+              id: existingCustomer.id,
+              firstName,
+              lastName,
+              metafields,
+              tags: mergedTags,
+              emailMarketingConsent: {
+                marketingState: "SUBSCRIBED",
+                marketingOptInLevel: "SINGLE_OPT_IN",
+              },
+            },
+          },
+        })
+      : await admin.graphql(CUSTOMER_CREATE_MUTATION, {
+          variables: {
+            input: {
+              firstName,
+              lastName,
+              email,
+              metafields,
+              tags: mergedTags,
+              emailMarketingConsent: {
+                marketingState: "SUBSCRIBED",
+                marketingOptInLevel: "SINGLE_OPT_IN",
+              },
+            },
+          },
+        });
 
     const CUSTOMER_ADDRESS_CREATE_MUTATION = `#graphql
         mutation customerAddressCreate(
@@ -271,7 +349,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       );
     }
 
-    const customerResult = result.data?.customerCreate;
+    const customerResult = existingCustomer
+      ? result.data?.customerUpdate
+      : result.data?.customerCreate;
 
     // Customer creation validation errors
     if (customerResult?.userErrors?.length) {
@@ -408,13 +488,15 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         }
       }
     } catch (addressError) {
-      // Roll back the created customer so failed address validation doesn't leave an orphan customer
-      try {
-        await admin.graphql(CUSTOMER_DELETE_MUTATION, {
-          variables: { input: { id: customer.id } },
-        });
-      } catch (rollbackError) {
-        console.error("Failed to roll back customer:", rollbackError);
+      // Roll back only if we newly created the customer
+      if (!existingCustomer) {
+        try {
+          await admin.graphql(CUSTOMER_DELETE_MUTATION, {
+            variables: { input: { id: customer.id } },
+          });
+        } catch (rollbackError) {
+          console.error("Failed to roll back customer:", rollbackError);
+        }
       }
 
       const message =
