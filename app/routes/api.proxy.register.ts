@@ -221,6 +221,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           email,
           metafields,
           tags: ["register successfully"],
+          emailMarketingConsent: {
+            marketingState: "SUBSCRIBED",
+            marketingOptInLevel: "SINGLE_OPT_IN",
+          },
         },
       },
     });
