@@ -36,6 +36,20 @@ const CUSTOMER_UPDATE_MUTATION = `#graphql
   }
 `;
 
+const CUSTOMER_EMAIL_MARKETING_CONSENT_UPDATE_MUTATION = `#graphql
+  mutation customerEmailMarketingConsentUpdate($input: CustomerEmailMarketingConsentUpdateInput!) {
+    customerEmailMarketingConsentUpdate(input: $input) {
+      customer {
+        id
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
 const CUSTOMER_CREATE_MUTATION = `#graphql
   mutation customerCreate($input: CustomerInput!) {
     customerCreate(input: $input) {
@@ -284,10 +298,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
               lastName,
               metafields,
               tags: mergedTags,
-              emailMarketingConsent: {
-                marketingState: "SUBSCRIBED",
-                marketingOptInLevel: "SINGLE_OPT_IN",
-              },
             },
           },
         })
@@ -371,6 +381,20 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     if (!customer) {
       throw new Error("Shopify customer creation returned no customer.");
+    }
+
+    if (existingCustomer) {
+      await admin.graphql(CUSTOMER_EMAIL_MARKETING_CONSENT_UPDATE_MUTATION, {
+        variables: {
+          input: {
+            customerId: customer.id,
+            emailMarketingConsent: {
+              marketingState: "SUBSCRIBED",
+              marketingOptInLevel: "SINGLE_OPT_IN",
+            },
+          },
+        },
+      });
     }
 
     // Helper to create a Shopify customer address
